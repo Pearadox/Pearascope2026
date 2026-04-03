@@ -1,7 +1,14 @@
 import pandas as pd
 
+# Export log with these prefixes
+# Only gets needed data to get CSV faster (not needed)
+# For pre-energy tracker version
+# FeederInputs/FeederData/statorCurrent,Intake/PivotMotorData/statorCurrent,Intake/RollerMotorData/statorCurrent,Intake/Roller2MotorData/statorCurrent,Launcher/Launcher1Data/statorCurrent,Launcher/Launcher2Data/statorCurrent,Spindexer/SpindexerMotorData/statorCurrent,Turret/TurretData/statorCurrent,Drive/Module0/DriveStatorCurrentAmps,Drive/Module0/TurnStatorCurrentAmps,Drive/Module1/DriveStatorCurrentAmps,Drive/Module1/TurnStatorCurrentAmps,Drive/Module2/DriveStatorCurrentAmps,Drive/Module2/TurnStatorCurrentAmps,Drive/Module3/DriveStatorCurrentAmps,Drive/Module3/TurnStatorCurrentAmps,SystemStats/BrownedOut,Timestamp,DriverStation/Enabled
+# For post-energy tracker version
+# FeederInputs/FeederData/statorCurrent,Intake/PivotMotorData/statorCurrent,Intake/RollerMotorData/statorCurrent,Intake/Roller2MotorData/statorCurrent,Launcher/Launcher1Data/statorCurrent,Launcher/Launcher2Data/statorCurrent,Spindexer/SpindexerMotorData/statorCurrent,Turret/TurretData/statorCurrent,Drive/Module0/DriveStatorCurrentAmps,Drive/Module0/TurnStatorCurrentAmps,Drive/Module1/DriveStatorCurrentAmps,Drive/Module1/TurnStatorCurrentAmps,Drive/Module2/DriveStatorCurrentAmps,Drive/Module2/TurnStatorCurrentAmps,Drive/Module3/DriveStatorCurrentAmps,Drive/Module3/TurnStatorCurrentAmps,SystemStats/BrownedOut,Timestamp,DriverStation/Enabled
+
 # Put path of log CSV here
-csvPath = "Logs Parser/akit_26-03-27_21-57-48.csv"
+csvPath = "path/log.csv"
 
 desiredLog = pd.read_csv(csvPath)
 
@@ -129,6 +136,26 @@ def runChecks(desiredLog, programs):
 
     for case in range(len(programs)):
         programs[case](index, desiredLog, True)
+
+# pre-energy tacker
+"""
+currentFields = ["/FeederInputs/FeederData/statorCurrent",
+                "/Intake/PivotMotorData/statorCurrent",
+                "/Intake/RollerMotorData/statorCurrent",
+                "/Intake/Roller2MotorData/statorCurrent",
+                "/Launcher/Launcher1Data/statorCurrent",
+                "/Launcher/Launcher2Data/statorCurrent",
+                "/Spindexer/SpindexerMotorData/statorCurrent",
+                "/Turret/TurretData/statorCurrent",
+                "/Drive/Module0/DriveCurrentAmps",
+                "/Drive/Module0/TurnCurrentAmps",
+                "/Drive/Module1/DriveCurrentAmps",
+                "/Drive/Module1/TurnCurrentAmps",
+                "/Drive/Module2/DriveCurrentAmps",
+                "/Drive/Module2/TurnCurrentAmps",
+                "/Drive/Module3/DriveCurrentAmps",
+                "/Drive/Module3/TurnCurrentAmps"]
+"""
 
 # location of fields of stator currents
 currentFields = ["/FeederInputs/FeederData/statorCurrent",
