@@ -5,7 +5,7 @@ import pandas as pd
 # FeederInputs/FeederData/statorCurrent,Intake/PivotMotorData/statorCurrent,Intake/RollerMotorData/statorCurrent,Intake/Roller2MotorData/statorCurrent,Launcher/Launcher1Data/statorCurrent,Launcher/Launcher2Data/statorCurrent,Spindexer/SpindexerMotorData/statorCurrent,Turret/TurretData/statorCurrent,Drive/Module0/DriveStatorCurrentAmps,Drive/Module0/TurnStatorCurrentAmps,Drive/Module1/DriveStatorCurrentAmps,Drive/Module1/TurnStatorCurrentAmps,Drive/Module2/DriveStatorCurrentAmps,Drive/Module2/TurnStatorCurrentAmps,Drive/Module3/DriveStatorCurrentAmps,Drive/Module3/TurnStatorCurrentAmps,SystemStats/BrownedOut,Timestamp,DriverStation/Enabled,RealOutputs/EnergyTracker/Energies/FEEDER,RealOutputs/EnergyTracker/Energies/INTAKE_PIVOT,RealOutputs/EnergyTracker/Energies/INTAKE_ROLLERS,RealOutputs/EnergyTracker/Energies/SPINDEXER,RealOutputs/EnergyTracker/Energies/LAUNCHER,RealOutputs/EnergyTracker/Energies/TURRET,RealOutputs/EnergyTracker/Energies/DRIVE_MOTORS,RealOutputs/EnergyTracker/Energies/TURN_MOTORS,RealOutputs/EnergyTracker/Total Energy
 
 # Put path of log CSV here
-csvPath = "Logs Parser/akit_26-03-27_21-57-48.csv"
+csvPath = "log.csv"
 
 desiredLog = pd.read_csv(csvPath)
 
@@ -33,6 +33,8 @@ totals = {"feeder" : 0,
 
 averages = totals.copy()
 maximums = totals.copy()
+framesRunning = totals.copy()
+averageWhileOn = totals.copy()
 
 indicesRecorded = 0
 
@@ -42,6 +44,8 @@ def findAverageTotalMaxCurrent(index, desiredLog, final):
     global totals
     global averages
     global maximums
+    global framesRunning
+    global averageWhileOn
 
     # will only run when parsing throught the log
     if (not final):
@@ -55,11 +59,15 @@ def findAverageTotalMaxCurrent(index, desiredLog, final):
 
             # Adds current to totals
             totals[key] = totals[key] + desiredLog[currentFields[counter]][index]
+
+            if (desiredLog[currentFields[counter]][index] > 0):
+                framesRunning[key] = framesRunning[key] + 1
             counter += 1
     else:
         # runs once after done parsing log (calculates averages)
         for key in totals.keys():
             averages[key] = totals[key] / indicesRecorded
+            averageWhileOn[key] = totals[key] / framesRunning[key]
 
 firstBrownOut = -1
 firstBrownOutCurrent = 0
@@ -193,17 +201,19 @@ runChecks(desiredLog, [findAverageTotalMaxCurrent, findBrownoutInsights, findTot
 
 # spreadsheet setup
 spreadsheedArray = [["Current Insights:"],
-                    ["Motor", "Average Current", "Max Current", "Total Current", "Total Energy"]]
+                    ["Motor", "Average Current", "Average While Running", "Max Current", "Total Current", "Total Energy"]]
 
 totalAverage = 0
+totalAverageWhileOn = 0
 totalTotalCurrent = 0
 
 for motors in totals.keys():
     totalAverage += averages[motors]
+    totalAverageWhileOn += averageWhileOn[motors]
     totalTotalCurrent += totals[motors]
-    spreadsheedArray.append([motors, averages[motors], maximums[motors], totals[motors], energies[motors]])
+    spreadsheedArray.append([motors, averages[motors], averageWhileOn[motors], maximums[motors], totals[motors], energies[motors]])
 
-spreadsheedArray.append(["Total", totalAverage, "N/A", totalTotalCurrent, energies["total"]])
+spreadsheedArray.append(["Total", totalAverage, totalAverageWhileOn, "N/A", totalTotalCurrent, energies["total"]])
 
 spreadsheedArray.append([])
 spreadsheedArray.append(["Brownout Insights:"])

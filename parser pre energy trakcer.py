@@ -2,16 +2,16 @@ import pandas as pd
 
 # Export log with these prefixes
 # Only gets needed data to get CSV faster (not needed)
-# FeederInputs/FeederData/statorCurrent,Intake/PivotMotorData/statorCurrent,Intake/RollerMotorData/statorCurrent,Intake/Roller2MotorData/statorCurrent,Launcher/Launcher1Data/statorCurrent,Launcher/Launcher2Data/statorCurrent,Spindexer/SpindexerMotorData/statorCurrent,Turret/TurretData/statorCurrent,Drive/Module0/DriveStatorCurrentAmps,Drive/Module0/TurnStatorCurrentAmps,Drive/Module1/DriveStatorCurrentAmps,Drive/Module1/TurnStatorCurrentAmps,Drive/Module2/DriveStatorCurrentAmps,Drive/Module2/TurnStatorCurrentAmps,Drive/Module3/DriveStatorCurrentAmps,Drive/Module3/TurnStatorCurrentAmps,SystemStats/BrownedOut,Timestamp,DriverStation/Enabled
+# FeederInputs/FeederData/statorCurrent,Intake/PivotMotorData/statorCurrent,Intake/RollerMotorData/statorCurrent,Intake/Roller2MotorData/statorCurrent,Launcher/Launcher1Data/statorCurrent,Launcher/Launcher2Data/statorCurrent,Spindexer/SpindexerMotorData/statorCurrent,Turret/TurretData/statorCurrent,Drive/Module0/DriveCurrentAmps,Drive/Module0/TurnCurrentAmps,Drive/Module1/DriveCurrentAmps,Drive/Module1/TurnCurrentAmps,Drive/Module2/DriveCurrentAmps,Drive/Module2/TurnCurrentAmps,Drive/Module3/DriveCurrentAmps,Drive/Module3/TurnCurrentAmps,SystemStats/BrownedOut,Timestamp,DriverStation/Enabled
 
 # Put path of log CSV here
-csvPath = "path/log.csv"
+csvPath = "log.csv"
 
 desiredLog = pd.read_csv(csvPath)
 
 # Will only record values if this function passes (currently set to if robot enabled)
 def checkOnCase(index):
-    return desiredLog["/DriverStation/Enabled"][index]
+    return desiredLog["/DriverStation/Enabled"][index] and desiredLog["/Timestamp"][index] > 100000000
 
 # Labels for motors to record current (change motors here if neccessary)
 totals = {"feeder" : 0,
@@ -31,8 +31,27 @@ totals = {"feeder" : 0,
         "driveModule3" : 0,
         "turnModule3" : 0}
 
+totals = {"feeder" : 0,
+        "intakePivot" : 0,
+        "intakeRoller1" : 0,
+        "intakeRoller2" : 0,
+        "launcher1" : 0,
+        "launcher2" : 0,
+        "spindexer" : 0,
+        "turret" : 0,
+        "driveModule0" : 0,
+        "turnModule0" : 0,
+        "driveModule1" : 0,
+        "turnModule1" : 0,
+        "driveModule2" : 0,
+        "turnModule2" : 0,
+        "driveModule3" : 0,
+        "turnModule3" : 0}
+
 averages = totals.copy()
 maximums = totals.copy()
+framesRunning = totals.copy()
+averageWhileOn = totals.copy()
 
 indicesRecorded = 0
 
@@ -42,6 +61,8 @@ def findAverageTotalMaxCurrent(index, desiredLog, final):
     global totals
     global averages
     global maximums
+    global framesRunning
+    global averageWhileOn
 
     # will only run when parsing throught the log
     if (not final):
@@ -55,11 +76,15 @@ def findAverageTotalMaxCurrent(index, desiredLog, final):
 
             # Adds current to totals
             totals[key] = totals[key] + desiredLog[currentFields[counter]][index]
+
+            if (desiredLog[currentFields[counter]][index] > 0):
+                framesRunning[key] = framesRunning[key] + 1
             counter += 1
     else:
         # runs once after done parsing log (calculates averages)
         for key in totals.keys():
             averages[key] = totals[key] / indicesRecorded
+            averageWhileOn[key] = totals[key] / framesRunning[key]
 
 firstBrownOut = -1
 firstBrownOutCurrent = 0
@@ -156,12 +181,12 @@ runChecks(desiredLog, [findAverageTotalMaxCurrent, findBrownoutInsights])
 
 # spreadsheet setup
 spreadsheedArray = [["Current Insights:"],
-                    ["Motor", "Average Current", "Max Current", "Total Current"]]
+                    ["Motor", "Average Current", "Average While On", "Max Current", "Total Current"]]
 
 counter = 0
 
 for motors in totals.keys():
-    spreadsheedArray.append([motors, averages[motors], maximums[motors], totals[motors]])
+    spreadsheedArray.append([motors, averages[motors], averageWhileOn[motors], maximums[motors], totals[motors]])
 
 spreadsheedArray.append([])
 spreadsheedArray.append(["Brownout Insights:"])
