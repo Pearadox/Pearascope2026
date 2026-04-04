@@ -2,13 +2,10 @@ import pandas as pd
 
 # Export log with these prefixes
 # Only gets needed data to get CSV faster (not needed)
-# For pre-energy tracker version
-# FeederInputs/FeederData/statorCurrent,Intake/PivotMotorData/statorCurrent,Intake/RollerMotorData/statorCurrent,Intake/Roller2MotorData/statorCurrent,Launcher/Launcher1Data/statorCurrent,Launcher/Launcher2Data/statorCurrent,Spindexer/SpindexerMotorData/statorCurrent,Turret/TurretData/statorCurrent,Drive/Module0/DriveStatorCurrentAmps,Drive/Module0/TurnStatorCurrentAmps,Drive/Module1/DriveStatorCurrentAmps,Drive/Module1/TurnStatorCurrentAmps,Drive/Module2/DriveStatorCurrentAmps,Drive/Module2/TurnStatorCurrentAmps,Drive/Module3/DriveStatorCurrentAmps,Drive/Module3/TurnStatorCurrentAmps,SystemStats/BrownedOut,Timestamp,DriverStation/Enabled
-# For post-energy tracker version
-# FeederInputs/FeederData/statorCurrent,Intake/PivotMotorData/statorCurrent,Intake/RollerMotorData/statorCurrent,Intake/Roller2MotorData/statorCurrent,Launcher/Launcher1Data/statorCurrent,Launcher/Launcher2Data/statorCurrent,Spindexer/SpindexerMotorData/statorCurrent,Turret/TurretData/statorCurrent,Drive/Module0/DriveStatorCurrentAmps,Drive/Module0/TurnStatorCurrentAmps,Drive/Module1/DriveStatorCurrentAmps,Drive/Module1/TurnStatorCurrentAmps,Drive/Module2/DriveStatorCurrentAmps,Drive/Module2/TurnStatorCurrentAmps,Drive/Module3/DriveStatorCurrentAmps,Drive/Module3/TurnStatorCurrentAmps,SystemStats/BrownedOut,Timestamp,DriverStation/Enabled
+# FeederInputs/FeederData/statorCurrent,Intake/PivotMotorData/statorCurrent,Intake/RollerMotorData/statorCurrent,Intake/Roller2MotorData/statorCurrent,Launcher/Launcher1Data/statorCurrent,Launcher/Launcher2Data/statorCurrent,Spindexer/SpindexerMotorData/statorCurrent,Turret/TurretData/statorCurrent,Drive/Module0/DriveStatorCurrentAmps,Drive/Module0/TurnStatorCurrentAmps,Drive/Module1/DriveStatorCurrentAmps,Drive/Module1/TurnStatorCurrentAmps,Drive/Module2/DriveStatorCurrentAmps,Drive/Module2/TurnStatorCurrentAmps,Drive/Module3/DriveStatorCurrentAmps,Drive/Module3/TurnStatorCurrentAmps,SystemStats/BrownedOut,Timestamp,DriverStation/Enabled,RealOutputs/EnergyTracker/Energies/FEEDER,RealOutputs/EnergyTracker/Energies/INTAKE_PIVOT,RealOutputs/EnergyTracker/Energies/INTAKE_ROLLERS,RealOutputs/EnergyTracker/Energies/SPINDEXER,RealOutputs/EnergyTracker/Energies/LAUNCHER,RealOutputs/EnergyTracker/Energies/TURRET,RealOutputs/EnergyTracker/Energies/DRIVE_MOTORS,RealOutputs/EnergyTracker/Energies/TURN_MOTORS,RealOutputs/EnergyTracker/Total Energy
 
 # Put path of log CSV here
-csvPath = "path/log.csv"
+csvPath = "Logs Parser/akit_26-03-27_21-57-48.csv"
 
 desiredLog = pd.read_csv(csvPath)
 
@@ -127,6 +124,23 @@ def findBrownoutInsights(index, desiredLog, final):
                 brownOutBurstLength = 0
                 brownOutBurstAmount = 0
 
+energies = totals.copy()
+energies.update({"total" : 0})
+
+# function to get total charges
+def findTotalEnergies(index, desiredLog, final):
+    global energies
+
+    if (final):
+        counter = 0
+
+        for key in energies.keys():
+            if (energyFields[counter] == "nan"):
+                energies[key] = "N/A"
+            else:
+                energies[key] = desiredLog[energyFields[counter]][index]
+            counter += 1
+
 # loops through each periodic in log file, running above functions at each periodic. Runs each function once after done with final=true
 def runChecks(desiredLog, programs):
     for index in range(1, len(desiredLog)):
@@ -137,25 +151,24 @@ def runChecks(desiredLog, programs):
     for case in range(len(programs)):
         programs[case](index, desiredLog, True)
 
-# pre-energy tacker
-"""
-currentFields = ["/FeederInputs/FeederData/statorCurrent",
-                "/Intake/PivotMotorData/statorCurrent",
-                "/Intake/RollerMotorData/statorCurrent",
-                "/Intake/Roller2MotorData/statorCurrent",
-                "/Launcher/Launcher1Data/statorCurrent",
-                "/Launcher/Launcher2Data/statorCurrent",
-                "/Spindexer/SpindexerMotorData/statorCurrent",
-                "/Turret/TurretData/statorCurrent",
-                "/Drive/Module0/DriveCurrentAmps",
-                "/Drive/Module0/TurnCurrentAmps",
-                "/Drive/Module1/DriveCurrentAmps",
-                "/Drive/Module1/TurnCurrentAmps",
-                "/Drive/Module2/DriveCurrentAmps",
-                "/Drive/Module2/TurnCurrentAmps",
-                "/Drive/Module3/DriveCurrentAmps",
-                "/Drive/Module3/TurnCurrentAmps"]
-"""
+# location of fields for energy tracker charges
+energyFields = ["/RealOutputs/EnergyTracker/Energies/FEEDER",
+                "/RealOutputs/EnergyTracker/Energies/INTAKE_PIVOT",
+                "/RealOutputs/EnergyTracker/Energies/INTAKE_ROLLERS",
+                "nan",
+                "/RealOutputs/EnergyTracker/Energies/SPINDEXER",
+                "/RealOutputs/EnergyTracker/Energies/LAUNCHER",
+                "nan",
+                "/RealOutputs/EnergyTracker/Energies/TURRET",
+                "/RealOutputs/EnergyTracker/Energies/DRIVE_MOTORS",
+                "/RealOutputs/EnergyTracker/Energies/TURN_MOTORS",
+                "nan",
+                "nan",
+                "nan",
+                "nan",
+                "nan",
+                "nan",
+                "/RealOutputs/EnergyTracker/Total Energy"]
 
 # location of fields of stator currents
 currentFields = ["/FeederInputs/FeederData/statorCurrent",
@@ -176,16 +189,21 @@ currentFields = ["/FeederInputs/FeederData/statorCurrent",
                 "/Drive/Module3/TurnStatorCurrentAmps"]
 
 # runs parcer
-runChecks(desiredLog, [findAverageTotalMaxCurrent, findBrownoutInsights])
+runChecks(desiredLog, [findAverageTotalMaxCurrent, findBrownoutInsights, findTotalEnergies])
 
 # spreadsheet setup
 spreadsheedArray = [["Current Insights:"],
-                    ["Motor", "Average Current", "Max Current", "Total Current"]]
+                    ["Motor", "Average Current", "Max Current", "Total Current", "Total Energy"]]
 
-counter = 0
+totalAverage = 0
+totalTotalCurrent = 0
 
 for motors in totals.keys():
-    spreadsheedArray.append([motors, averages[motors], maximums[motors], totals[motors]])
+    totalAverage += averages[motors]
+    totalTotalCurrent += totals[motors]
+    spreadsheedArray.append([motors, averages[motors], maximums[motors], totals[motors], energies[motors]])
+
+spreadsheedArray.append(["Total", totalAverage, "N/A", totalTotalCurrent, energies["total"]])
 
 spreadsheedArray.append([])
 spreadsheedArray.append(["Brownout Insights:"])
