@@ -11,7 +11,7 @@ desiredLog = pd.read_csv(csvPath)
 
 # Will only record values if this function passes (currently set to if robot enabled)
 def checkOnCase(index):
-    return desiredLog["/DriverStation/Enabled"][index] and desiredLog["/Timestamp"][index] > 100000000
+    return desiredLog["/DriverStation/Enabled"][index]
 
 # Labels for motors to record current (change motors here if neccessary)
 totals = {"feeder" : 0,
