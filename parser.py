@@ -5,7 +5,7 @@ import pandas as pd
 # FeederInputs/FeederData/statorCurrent,Intake/PivotMotorData/statorCurrent,Intake/RollerMotorData/statorCurrent,Intake/Roller2MotorData/statorCurrent,Launcher/Launcher1Data/statorCurrent,Launcher/Launcher2Data/statorCurrent,Spindexer/SpindexerMotorData/statorCurrent,Turret/TurretData/statorCurrent,Drive/Module0/DriveStatorCurrentAmps,Drive/Module0/TurnStatorCurrentAmps,Drive/Module1/DriveStatorCurrentAmps,Drive/Module1/TurnStatorCurrentAmps,Drive/Module2/DriveStatorCurrentAmps,Drive/Module2/TurnStatorCurrentAmps,Drive/Module3/DriveStatorCurrentAmps,Drive/Module3/TurnStatorCurrentAmps,SystemStats/BrownedOut,Timestamp,DriverStation/Enabled,RealOutputs/EnergyTracker/Energies/FEEDER,RealOutputs/EnergyTracker/Energies/INTAKE_PIVOT,RealOutputs/EnergyTracker/Energies/INTAKE_ROLLERS,RealOutputs/EnergyTracker/Energies/SPINDEXER,RealOutputs/EnergyTracker/Energies/LAUNCHER,RealOutputs/EnergyTracker/Energies/TURRET,RealOutputs/EnergyTracker/Energies/DRIVE_MOTORS,RealOutputs/EnergyTracker/Energies/TURN_MOTORS,RealOutputs/EnergyTracker/Total Energy
 
 # Put path of log CSV here
-csvPath = "log.csv"
+csvPath = "akit_26-04-10_23-41-23.csv"
 
 desiredLog = pd.read_csv(csvPath)
 
@@ -14,7 +14,7 @@ def checkOnCase(index):
     return desiredLog["/DriverStation/Enabled"][index]
 
 # Labels for motors to record current (change motors here if neccessary)
-totals = {"feeder" : 0,
+totals = {
         "intakePivot" : 0,
         "intakeRoller1" : 0,
         "intakeRoller2" : 0,
@@ -179,7 +179,7 @@ energyFields = ["/RealOutputs/EnergyTracker/Energies/FEEDER",
                 "/RealOutputs/EnergyTracker/Total Energy"]
 
 # location of fields of stator currents
-currentFields = ["/FeederInputs/FeederData/statorCurrent",
+currentFields = [""
                 "/Intake/PivotMotorData/statorCurrent",
                 "/Intake/RollerMotorData/statorCurrent",
                 "/Intake/Roller2MotorData/statorCurrent",
